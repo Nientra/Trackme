@@ -25,6 +25,11 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pinned. Flutter stable 3.48+ refuses this project's Gradle wrapper
+          # (8.14.0) and asks for 9.3.1, which needs a matching AGP bump.
+          # 3.47.5 is the last release that builds TrackMe as configured, so
+          # CI stays reproducible until the Gradle/AGP pair is upgraded.
+          flutter-version: '3.47.5'
           channel: 'stable'
           cache: true
 
