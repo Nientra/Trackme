@@ -2,6 +2,7 @@ package com.trackme.app
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.widget.RemoteViews
@@ -51,6 +52,22 @@ class TrackMeGoalWidgetProvider : HomeWidgetProvider() {
         // waiting for the next data change.
         val widgetData = es.antonborri.home_widget.HomeWidgetPlugin.getData(context)
         updateAppWidget(context, appWidgetManager, appWidgetId, widgetData)
+    }
+
+    /**
+     * A streak widget is only honest if it re-reads the clock. The 30 minute
+     * updatePeriodMillis handles the slow drift; these broadcasts catch the
+     * moments that actually change the state: crossing midnight, the user
+     * flying to another timezone, or the app being reinstalled over the top.
+     */
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> DuoWidget.refreshAll(context)
+        }
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -104,6 +121,7 @@ class TrackMeGoalWidgetProvider : HomeWidgetProvider() {
             }
 
             val id = goal.optString("id", goalId)
+            val last5 = DuoWidget.last5From(goal.optJSONArray("last5"))
             val model = DuoWidget.Model(
                 kind = "goal",
                 id = if (id == "default") "" else id,
@@ -111,8 +129,9 @@ class TrackMeGoalWidgetProvider : HomeWidgetProvider() {
                 streak = goal.optInt("streak", 0),
                 done = goal.optBoolean("completedToday", false),
                 themeId = goal.optString("theme", "purple"),
-                last5 = DuoWidget.last5From(goal.optJSONArray("last5")),
+                last5 = last5,
                 openUri = "trackme://goal?id=$id",
+                yesterdayDone = last5.getOrElse(3) { false },
             )
             appWidgetManager.updateAppWidget(
                 appWidgetId, DuoWidget.render(context, appWidgetManager, appWidgetId, widgetData, model)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Flat cream card behind every streak widget state. One card for all four
+  states on purpose: the state is carried by the sloth pose, the flame and
+  the copy, not by repainting the whole card, so a glance never has to
+  decode a colour code.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FAF4E4" />
+    <corners android:radius="22dp" />
+    <stroke android:width="1dp" android:color="#242E3A34" />
+</shape>

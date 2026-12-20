@@ -1,32 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  minWidth/minHeight ≈ a slightly-more-generous "Small" placement than a
-  bare 2x2 cell; 110dp left no real room for a properly-sized mascot next
-  to legible streak text, which is exactly why it looked tiny/tucked-away.
-  140dp still reads as compact but gives the mascot a real presence.
-  maxResizeWidth stretches to roughly 4 cells wide so the user can drag it
-  out to the "Medium" size shown in the mockup. TrackMeGoalWidgetProvider
-  reveals the goal title and week strip once the measured width crosses
-  that threshold.
-  updatePeriodMillis="0": TrackMe never polls. Every redraw is pushed
-  explicitly from Dart right after a completion/add/edit/delete (see
-  HomeWidgetService.syncGoals), so there's nothing for a periodic timer to
-  do and it would only cost battery.
+  Streak widget sizes.
+
+  Small is a real 2x1 (110x45dp, one row): flame, day count and the
+  next-step line, with the whole card as the tap target.
+  Dragging it wider/taller to 4x2 (250x100dp) adds the sloth, the reaction
+  line and the week strip; TrackMeGoalWidgetProvider/DuoWidget decide that
+  from the measured cell size, not from a second layout file.
+
+  updatePeriodMillis="1800000" (30 min) is the safety net that carries the
+  widget across midnight and across the READY -> AT_RISK switch even when
+  the app has not run. Dart still pushes an immediate redraw after every
+  completion/add/edit/delete (HomeWidgetService.syncGoals), and the
+  provider also redraws on TIME_SET / TIMEZONE_CHANGED / DATE_CHANGED /
+  MY_PACKAGE_REPLACED.
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="80dp"
-    android:minHeight="80dp"
+    android:minWidth="110dp"
+    android:minHeight="45dp"
     android:targetCellWidth="2"
-    android:targetCellHeight="2"
-    android:maxResizeWidth="300dp"
-    android:maxResizeHeight="250dp"
-    android:minResizeWidth="80dp"
-    android:minResizeHeight="80dp"
+    android:targetCellHeight="1"
+    android:maxResizeWidth="250dp"
+    android:maxResizeHeight="100dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="45dp"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_duo"
     android:previewLayout="@layout/widget_duo"
+    android:previewImage="@drawable/widget_preview_small"
     android:configure="com.trackme.app.WidgetConfigureActivity"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/goal_widget_label">

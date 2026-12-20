@@ -8,22 +8,34 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
 
 /**
- * Duolingo-style widget look shared by the goal and quest widgets:
- * urgency color + copy by time of day, a big sloth bleeding off the edge,
- * a streak count with a warning badge, a 5-day check strip, and a
- * tap-to-check-off button (broadcast to [WidgetCheckOffReceiver]).
+ * TrackMe's streak widget.
+ *
+ * Four states, one card, one character:
+ *  - [State.READY]   today is not earned yet and there is still time
+ *  - [State.AT_RISK] today is not earned and the day is nearly gone
+ *  - [State.DONE]    today is earned, the flame is full
+ *  - [State.REPAIR]  yesterday was missed, the streak is cold
+ *
+ * The state drives the sloth pose, the flame level, the reaction line and
+ * the next-step line. The card itself never changes colour, so a glance
+ * reads the character, not a colour code.
+ *
+ * Sizes: one layout, two faces. At 2x1 the mascot, the reaction line and
+ * the week strip are hidden and the whole widget is the tap target. At 4x2
+ * everything shows, including the tap-to-check-in pill.
  */
 object DuoWidget {
-    const val KEY_STYLE = "widget_style"          // "auto" or a theme id
-    const val KEY_BG_PATH = "widget_bg_path"      // custom background photo
+    const val KEY_STYLE = "widget_style"
+    const val KEY_BG_PATH = "widget_bg_path"
     const val KEY_USER_NAME = "user_name"
 
-    enum class Urgency { DONE, READY, FORGOT, LATE, LAST_CALL }
+    enum class State { READY, AT_RISK, DONE, REPAIR }
 
     data class Model(
         val kind: String,          // "goal" or "quest"
@@ -34,47 +46,66 @@ object DuoWidget {
         val themeId: String?,
         val last5: BooleanArray,   // oldest -> today
         val openUri: String,
+        val yesterdayDone: Boolean = false,
     )
 
-    fun urgencyFor(done: Boolean, hour: Int): Urgency = when {
-        done -> Urgency.DONE
-        hour >= 22 || hour < 4 -> Urgency.LAST_CALL
-        hour >= 19 -> Urgency.LATE
-        hour >= 15 -> Urgency.FORGOT
-        else -> Urgency.READY
+    fun stateFor(done: Boolean, yesterdayDone: Boolean, streak: Int, hour: Int): State = when {
+        done -> State.DONE
+        streak <= 0 && !yesterdayDone -> State.REPAIR
+        hour >= 19 || hour < 4 -> State.AT_RISK
+        else -> State.READY
     }
 
     private fun firstName(raw: String?): String {
         val n = (raw ?: "").trim()
         if (n.isEmpty() || n.equals("learner", true)) return ""
-        return n.split(" ", ".", "_").first().uppercase()
+        return n.split(" ", ".", "_").first().replaceFirstChar { it.uppercase() }
     }
 
-    fun messageFor(u: Urgency, name: String, streak: Int, kind: String): String {
+    fun messageFor(state: State, name: String): String {
         val who = if (name.isEmpty()) "" else ", $name"
-        val thing = if (kind == "quest") "quest" else "lesson"
-        return when (u) {
-            Urgency.DONE -> if (streak >= 7) "On fire$who! 🔥" else "Nice work$who!"
-            Urgency.READY -> "You ready$who?"
-            Urgency.FORGOT -> "Hmm, forgot your $thing?"
-            Urgency.LATE -> "It's late!"
-            Urgency.LAST_CALL -> "Don't forget me..."
+        return when (state) {
+            State.DONE -> "Flame kept$who!"
+            State.READY -> "Ready$who?"
+            State.AT_RISK -> "Flame's getting low"
+            State.REPAIR -> "The fire went out"
         }
     }
 
-    private fun mascotFor(u: Urgency, streak: Int): Int = when (u) {
-        Urgency.DONE -> if (streak >= 7) R.drawable.sloth_levelup else R.drawable.sloth_cheering
-        Urgency.READY -> R.drawable.sloth_ready
-        Urgency.FORGOT -> R.drawable.sloth_worried
-        Urgency.LATE -> R.drawable.sloth_worried
-        Urgency.LAST_CALL -> R.drawable.sloth_sleepy
+    /**
+     * The one line that tells the user what to do next. The 2x1 size only
+     * has room for the short form, so it asks for the same thing in fewer
+     * words rather than truncating the full sentence mid-word.
+     */
+    fun nextFor(state: State, streak: Int, hoursLeft: Int, short: Boolean = false): String {
+        if (short) {
+            return when (state) {
+                State.DONE -> "Kept today."
+                State.READY -> "Keep the flame."
+                State.AT_RISK -> "${hoursLeft}h left."
+                State.REPAIR -> "Light it again."
+            }
+        }
+        return when (state) {
+            State.DONE -> "$streak ${if (streak == 1) "day" else "days"} lit. Rest easy."
+            State.READY -> "One quest keeps the flame."
+            State.AT_RISK -> "${hoursLeft}h left. One quest keeps it."
+            State.REPAIR -> "Light it again with one quest."
+        }
     }
 
-    private fun urgencyBg(u: Urgency): Int = when (u) {
-        Urgency.DONE, Urgency.READY -> R.drawable.bg_duo_ready
-        Urgency.FORGOT -> R.drawable.bg_duo_forgot
-        Urgency.LATE -> R.drawable.bg_duo_late
-        Urgency.LAST_CALL -> R.drawable.bg_duo_lastcall
+    private fun slothFor(state: State): Int = when (state) {
+        State.READY -> R.drawable.widget_sloth_warm
+        State.AT_RISK -> R.drawable.widget_sloth_dozing
+        State.DONE -> R.drawable.widget_sloth_cheer
+        State.REPAIR -> R.drawable.widget_sloth_asleep
+    }
+
+    private fun flameFor(state: State): Int = when (state) {
+        State.READY -> R.drawable.widget_flame_mid
+        State.AT_RISK -> R.drawable.widget_flame_low
+        State.DONE -> R.drawable.widget_flame_full
+        State.REPAIR -> R.drawable.widget_flame_low
     }
 
     private val dayLabelIds = intArrayOf(
@@ -96,17 +127,11 @@ object DuoWidget {
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_duo)
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val u = urgencyFor(m.done, hour)
+        val state = stateFor(m.done, m.yesterdayDone, m.streak, hour)
         val name = firstName(widgetData.getString(KEY_USER_NAME, null))
+        val hoursLeft = if (hour >= 19) (24 - hour + 4).coerceAtMost(9) else (19 - hour).coerceAtLeast(1)
 
-        // Background: custom photo > chosen theme > urgency colors (auto).
-        val style = widgetData.getString(KEY_STYLE, "auto") ?: "auto"
-        val bg = when {
-            style != "auto" -> GoalThemeColors.drawableFor(style)
-            m.done && m.themeId != null -> GoalThemeColors.drawableFor(m.themeId)
-            else -> urgencyBg(u)
-        }
-        views.setInt(R.id.duo_root, "setBackgroundResource", bg)
+        // Optional custom photo still wins over the flat card.
         val photo = loadBackground(widgetData.getString(KEY_BG_PATH, null))
         if (photo != null) {
             views.setImageViewBitmap(R.id.duo_bg_image, photo)
@@ -117,14 +142,22 @@ object DuoWidget {
             views.setViewVisibility(R.id.duo_bg_scrim, View.GONE)
         }
 
-        views.setTextViewText(R.id.duo_streak, "${m.streak} ${if (m.streak == 1) "day" else "days"}")
-        views.setTextViewText(R.id.duo_message, messageFor(u, name, m.streak, m.kind))
-        views.setTextViewText(R.id.duo_title, m.title)
-        views.setViewVisibility(
-            R.id.duo_badge,
-            if (!m.done && (u == Urgency.LATE || u == Urgency.LAST_CALL || u == Urgency.FORGOT)) View.VISIBLE else View.GONE
+        // Size first: the copy depends on how much room there is.
+        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+        val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+        val medium = if (h > 0) h >= 96 else w >= 200
+        val showStrip = medium && (h == 0 || h >= 110)
+
+        views.setTextViewText(
+            R.id.duo_streak,
+            "${m.streak} ${if (m.streak == 1) "day" else "days"}"
         )
-        views.setImageViewResource(R.id.duo_mascot, mascotFor(u, m.streak))
+        views.setTextViewText(R.id.duo_message, messageFor(state, name))
+        views.setTextViewText(R.id.duo_next, nextFor(state, m.streak, hoursLeft, short = !medium))
+        views.setTextViewText(R.id.duo_title, m.title)
+        views.setImageViewResource(R.id.duo_mascot, slothFor(state))
+        views.setImageViewResource(R.id.duo_flame_img, flameFor(state))
 
         // 5-day strip ending today.
         val cal = Calendar.getInstance()
@@ -145,31 +178,45 @@ object DuoWidget {
             views.setTextViewText(dayPillIds[i], if (done) "✓" else "")
         }
 
-        // Compact sizes hide the strip and title.
-        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-        val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-        val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-        val wide = w == 0 || w >= 220
-        views.setViewVisibility(R.id.duo_week_row, if (wide && (h == 0 || h >= 100)) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.duo_title, if (wide) View.VISIBLE else View.GONE)
+        // 2x1 hides the character, the reaction line and the strip.
+        views.setViewVisibility(R.id.duo_mascot, if (medium) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.duo_message, if (medium) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.duo_week_row, if (showStrip) View.VISIBLE else View.GONE)
+        views.setTextViewTextSize(
+            R.id.duo_streak, TypedValue.COMPLEX_UNIT_SP, if (medium) 20f else 16f
+        )
+        views.setTextViewTextSize(
+            R.id.duo_next, TypedValue.COMPLEX_UNIT_SP, if (medium) 11f else 9.5f
+        )
+        views.setViewPadding(
+            R.id.duo_content,
+            dp(context, if (medium) 12 else 9), dp(context, if (medium) 10 else 7),
+            dp(context, if (medium) 10 else 8), dp(context, if (medium) 10 else 7)
+        )
 
-        // Tap-to-check-off.
+        // Check-in pill: taps straight into today's quest without opening
+        // the app's home screen. Small size has no room for it, so there the
+        // whole widget taps through to the same quest.
         if (m.id.isNotEmpty() && !m.done) {
-            views.setInt(R.id.duo_check, "setBackgroundResource", R.drawable.bg_duo_check)
-            views.setTextColor(R.id.duo_check, 0xFFFFFFFF.toInt())
+            views.setInt(R.id.duo_check, "setBackgroundResource", R.drawable.bg_streak_checkin)
+            views.setTextViewText(R.id.duo_check, "✓")
             views.setOnClickPendingIntent(R.id.duo_check, checkOffIntent(context, m.kind, m.id))
-            views.setViewVisibility(R.id.duo_check, View.VISIBLE)
+            views.setViewVisibility(R.id.duo_check, if (medium) View.VISIBLE else View.GONE)
         } else if (m.done) {
-            views.setInt(R.id.duo_check, "setBackgroundResource", R.drawable.bg_duo_check_done)
-            views.setTextColor(R.id.duo_check, 0xFF58CC02.toInt())
+            views.setInt(R.id.duo_check, "setBackgroundResource", R.drawable.bg_streak_checkin_done)
+            views.setTextViewText(R.id.duo_check, "✓")
             views.setOnClickPendingIntent(R.id.duo_check, launch(context, m.openUri))
-            views.setViewVisibility(R.id.duo_check, View.VISIBLE)
+            views.setViewVisibility(R.id.duo_check, if (medium) View.VISIBLE else View.GONE)
         } else {
             views.setViewVisibility(R.id.duo_check, View.GONE)
         }
+
         views.setOnClickPendingIntent(R.id.duo_root, launch(context, m.openUri))
         return views
     }
+
+    private fun dp(context: Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
 
     fun launch(context: Context, uri: String): PendingIntent =
         es.antonborri.home_widget.HomeWidgetLaunchIntent.getActivity(
