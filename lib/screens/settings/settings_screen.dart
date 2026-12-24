@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../quests/history_screen.dart';
+import '../profile/profile_visibility_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -227,6 +228,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.palette_outlined,
                   title: 'Theme',
                   trailing: 'Warm cream',
+                ),
+                _TapRow(
+                  icon: Icons.visibility_outlined,
+                  title: 'What friends can see',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const ProfileVisibilityScreen())),
                 ),
                 _TapRow(
                   icon: Icons.history,
