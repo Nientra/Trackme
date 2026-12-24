@@ -134,7 +134,10 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 0,
+        // Warm design: soft lift instead of a hard outline, so cards read as
+        // paper you could pick up rather than panels.
+        elevation: 2,
+        shadowColor: const Color(0x1A8A6F4E),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
           side: const BorderSide(color: AppColors.surfaceBorder),
