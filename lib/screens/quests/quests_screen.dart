@@ -15,6 +15,7 @@ import '../../widgets/system_ui.dart';
 import 'quest_detail_screen.dart';
 import 'add_quest_screen.dart';
 import 'quest_analytics_screen.dart';
+import 'quest_filter_sheet.dart';
 
 class QuestsScreen extends StatefulWidget {
   const QuestsScreen({super.key});
@@ -26,15 +27,43 @@ class QuestsScreen extends StatefulWidget {
 class _QuestsScreenState extends State<QuestsScreen> {
   bool _showCompleted = false;
   bool _showOtherDays = false;
+  QuestFilter _filter = QuestFilter.empty;
+
+  Future<void> _openFilters(List<(String, String)> entries) async {
+    final picked = await showQuestFilterSheet(context, current: _filter, quests: entries);
+    if (picked != null && mounted) setState(() => _filter = picked);
+  }
 
   @override
   Widget build(BuildContext context) {
     final questService = context.watch<QuestService>();
-    final activeQuests = questService.activeQuestsToday
+    final rawActive = questService.activeQuestsToday
       ..sort((a, b) => (a.startTime ?? '99').compareTo(b.startTime ?? '99'));
-    final completedQuests = questService.completedQuestsToday;
-    final otherQuests = questService.otherDaysQuests;
+    final rawCompleted = questService.completedQuestsToday;
+    final rawOther = questService.otherDaysQuests;
     final totalCount = questService.totalQuestsCount;
+
+    // Filters (design 13). The three lists the screen already builds map to
+    // the three states: today's open quests, cleared today, and other days.
+    final filterEntries = <(String, String)>[
+      ...rawActive.map((q) => (q.type, 'open')),
+      ...rawCompleted.map((q) => (q.type, 'cleared')),
+      ...rawOther.map((q) => (q.type, 'missed')),
+    ];
+    bool typeOk(Quest q) => _filter.type == null || q.type == _filter.type;
+    bool stateOk(String state) => _filter.state == null || _filter.state == state;
+    if (_filter.sort == 'xp') {
+      int byXp(Quest a, Quest b) => b.xp.compareTo(a.xp);
+      rawActive.sort(byXp);
+      rawCompleted.sort(byXp);
+      rawOther.sort(byXp);
+    }
+    final activeQuests =
+        stateOk('open') ? rawActive.where(typeOk).toList() : <Quest>[];
+    final completedQuests =
+        stateOk('cleared') ? rawCompleted.where(typeOk).toList() : <Quest>[];
+    final otherQuests =
+        stateOk('missed') ? rawOther.where(typeOk).toList() : <Quest>[];
 
     return Scaffold(
       backgroundColor: SysColors.bg,
@@ -45,6 +74,11 @@ class _QuestsScreenState extends State<QuestsScreen> {
         iconTheme: const IconThemeData(color: SysColors.cyanSoft),
         title: const Text('QUEST LOG', style: SysText.header),
         actions: [
+          IconButton(
+            tooltip: 'Filter quests',
+            icon: Icon(_filter.isActive ? Icons.filter_alt : Icons.filter_alt_outlined),
+            onPressed: () => _openFilters(filterEntries),
+          ),
           IconButton(
             tooltip: 'Stats',
             icon: const Icon(Icons.insights_outlined),
@@ -88,6 +122,26 @@ class _QuestsScreenState extends State<QuestsScreen> {
                     total: questService.totalTodayCount,
                     next: activeQuests.isEmpty ? null : activeQuests.first,
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (_filter.isActive)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'FILTERED · ${activeQuests.length + completedQuests.length + otherQuests.length} OF $totalCount',
+                              style: SysText.label,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() => _filter = QuestFilter(sort: _filter.sort)),
+                            child: Text('Clear',
+                                style: SysText.body.copyWith(color: SysColors.cyanSoft)),
+                          ),
+                        ],
+                      ),
+                    ),
                   const SizedBox(height: AppSpacing.md),
                   if (activeQuests.isNotEmpty) ...[
                     const Padding(
