@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -222,9 +223,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               tag: 'APPEARANCE',
               child: Column(children: [
                 const _TapRow(
-                  icon: Icons.dark_mode_outlined,
+                  icon: Icons.palette_outlined,
                   title: 'Theme',
-                  trailing: 'System dark',
+                  trailing: 'Warm cream',
+                ),
+                _TapRow(
+                  icon: Icons.auto_stories_outlined,
+                  title: 'Show the intro again',
+                  onTap: () {
+                    context.read<SettingsService>().resetOnboarding();
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const OnboardingScreen()));
+                  },
                 ),
                 _SwitchRow(
                   icon: Icons.motion_photos_off_outlined,
