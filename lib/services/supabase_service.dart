@@ -429,8 +429,16 @@ class SupabaseService extends ChangeNotifier {
     final totalXp = goals.fold<int>(0, (prev, g) => prev + g.xp);
     final level = (totalXp / 100).floor() + 1;
 
+    // Anything the user hid in "What friends can see" is left out here, so
+    // it never reaches the cloud.
+    final hidden = ((HiveService.settingsBox.get('profile_hidden_ids') as List?) ??
+            const [])
+        .cast<String>()
+        .toSet();
+
     final mainTasks = <PublicTask>[];
     for (final g in goals) {
+      if (hidden.contains(g.id)) continue;
       mainTasks.add(PublicTask(
         id: g.id,
         title: g.title,
@@ -441,6 +449,7 @@ class SupabaseService extends ChangeNotifier {
       ));
     }
     for (final q in quests) {
+      if (hidden.contains(q.id)) continue;
       mainTasks.add(PublicTask(
         id: q.id,
         title: q.title,
