@@ -34,6 +34,15 @@ class ProgressionService extends ChangeNotifier {
     return (level: level, into: remaining);
   }
 
+  /// Spends gold. Returns false (and changes nothing) when the balance is
+  /// too low, so a balance can never go negative.
+  Future<bool> spend(int gold) async {
+    if (gold <= 0 || this.gold < gold) return false;
+    await _box.put(_kGold, this.gold - gold);
+    notifyListeners();
+    return true;
+  }
+
   /// Adds a reward; returns true if this crossed into a new level.
   Future<bool> award({required int xp, required int gold}) async {
     final before = level;
