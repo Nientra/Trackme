@@ -18,15 +18,16 @@ import '../settings/settings_screen.dart';
 // Instagram-style profile: avatar ring + counts, name/title/bio, action
 // buttons, highlight circles, then reading-site style stat blocks and a
 // grid of quests. Plain dark look on purpose (not the System windows).
-const _bg = Color(0xFF000000);
-const _card = Color(0xFF121212);
-const _line = Color(0xFF262626);
-const _muted = Color(0xFFA8A8A8);
-const _blue = Color(0xFF0095F6);
-const _fire = Color(0xFFFF6A00);
+const _bg = Color(0xFFFAF4E4);
+const _card = Color(0xFFFFFDF7);
+const _line = Color(0xFFE8DCC6);
+const _muted = Color(0xFF6B6355);
+const _ink = Color(0xFF2E2A22);
+const _blue = Color(0xFFE8552B);
+const _fire = Color(0xFFD9481F);
 const _typeColors = <Color>[
-  Color(0xFF833AB4), Color(0xFFFD1D1D), Color(0xFFFCAF45), Color(0xFF0095F6),
-  Color(0xFF2ECC71), Color(0xFFE1306C),
+  Color(0xFFE8552B), Color(0xFFF2C14E), Color(0xFF6E9B6A), Color(0xFFC0503C),
+  Color(0xFFB98A4B), Color(0xFF8A6F4E),
 ];
 
 class ProfileScreen extends StatelessWidget {
@@ -69,13 +70,13 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: _bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: _ink),
         titleSpacing: 0,
         title: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.lock_outline, size: 16, color: Colors.white),
+          const Icon(Icons.lock_outline, size: 16, color: _ink),
           const SizedBox(width: 6),
           Text(handle,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 20)),
+              style: const TextStyle(color: _ink, fontWeight: FontWeight.w700, fontSize: 20)),
         ]),
         actions: [
           IconButton(
@@ -116,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(settings.fullName.isNotEmpty ? settings.fullName : settings.userName,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
+                  style: const TextStyle(color: _ink, fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 4),
               Wrap(spacing: 6, runSpacing: 4, children: [
                 _Chip('Lv $level', const Color(0xFFFCAF45)),
@@ -125,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
               ]),
               if (settings.bio.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text(settings.bio, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.3)),
+                Text(settings.bio, style: const TextStyle(color: _ink, fontSize: 14, height: 1.3)),
               ],
             ]),
           ),
@@ -212,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Text('${progression.totalXp} XP',
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w800)),
                 const Spacer(),
                 Text(SysRank.title(level),
                     style: const TextStyle(color: _muted, fontSize: 12, letterSpacing: 1)),
@@ -282,7 +283,7 @@ class _RingAvatar extends StatelessWidget {
                 ? null
                 : Text(settings.userName.isNotEmpty ? settings.userName[0].toUpperCase() : 'U',
                     style: TextStyle(
-                        fontSize: radius * 0.8, fontWeight: FontWeight.w700, color: Colors.white)),
+                        fontSize: radius * 0.8, fontWeight: FontWeight.w700, color: _ink)),
           ),
           Positioned(
             right: 0,
@@ -291,7 +292,7 @@ class _RingAvatar extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                   color: _blue, shape: BoxShape.circle, border: Border.all(color: _bg, width: 2)),
-              child: const Icon(Icons.add, size: 14, color: Colors.white),
+              child: const Icon(Icons.add, size: 14, color: _ink),
             ),
           ),
         ]),
@@ -306,9 +307,9 @@ class _Count extends StatelessWidget {
   const _Count(this.value, this.label);
   @override
   Widget build(BuildContext context) => Column(children: [
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17)),
+        Text(value, style: const TextStyle(color: _ink, fontWeight: FontWeight.w700, fontSize: 17)),
         const SizedBox(height: 2),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+        Text(label, style: const TextStyle(color: _ink, fontSize: 13)),
       ]);
 }
 
@@ -342,7 +343,7 @@ class _Button extends StatelessWidget {
             height: 34,
             child: Center(
                 child: Text(text,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14))),
+                    style: const TextStyle(color: _ink, fontWeight: FontWeight.w600, fontSize: 14))),
           ),
         ),
       );
@@ -381,7 +382,7 @@ class _Highlight extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(color: _fire, borderRadius: BorderRadius.circular(8)),
                       child: Text('🔥$streak',
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                          style: const TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ),
@@ -390,7 +391,7 @@ class _Highlight extends StatelessWidget {
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11)),
+                style: const TextStyle(color: _ink, fontSize: 11)),
           ]),
         ),
       );
@@ -410,7 +411,7 @@ class _Section extends StatelessWidget {
           border: Border.all(color: _line),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
+          Text(title, style: const TextStyle(color: _ink, fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 12),
           child,
         ]),
@@ -429,7 +430,7 @@ class _StatGrid extends StatelessWidget {
               width: w,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(value,
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
               ]),
@@ -451,8 +452,8 @@ class _QuestGrid extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Colors.white, width: 1.5))),
-              child: const Icon(Icons.grid_on, color: Colors.white, size: 24),
+                  border: Border(bottom: BorderSide(color: _ink, width: 1.5))),
+              child: const Icon(Icons.grid_on, color: _ink, size: 24),
             ),
           ),
         ]),
@@ -497,11 +498,11 @@ class _QuestGrid extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                              color: _ink, fontSize: 11, fontWeight: FontWeight.w600)),
                     ),
                     if (quests[i].isCompletedToday)
                       const Positioned(
-                          right: 0, top: 0, child: Icon(Icons.check_circle, color: Colors.white, size: 16)),
+                          right: 0, top: 0, child: Icon(Icons.check_circle, color: _ink, size: 16)),
                   ]),
                 ),
               ),
