@@ -142,6 +142,13 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replays the first-launch walkthrough from Settings.
+  Future<void> resetOnboarding() async {
+    _onboardingSeen = false;
+    await HiveService.settingsBox.put(_keyOnboardingSeen, false);
+    notifyListeners();
+  }
+
   Future<void> markOnboardingSeen() async {
     _onboardingSeen = true;
     await HiveService.settingsBox.put(_keyOnboardingSeen, true);
