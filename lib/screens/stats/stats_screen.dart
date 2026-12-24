@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/widget_themes.dart';
 import '../../utils/date_utils_x.dart';
 import '../../widgets/weekly_bar_chart.dart';
+import '../quests/history_screen.dart';
 
 /// Weekly stats, drawn to the warm design set (screens 27-29): a row of
 /// compact counters, the last-seven-days bars, then a completion-rate list.
@@ -48,6 +49,14 @@ class StatsScreen extends StatelessWidget {
       appBar: AppBar(
         leading: const BackButton(),
         title: const Text('Stats'),
+        actions: [
+          IconButton(
+            tooltip: 'Quest history',
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const HistoryScreen())),
+          ),
+        ],
       ),
       body: SafeArea(
         child: ListView(
