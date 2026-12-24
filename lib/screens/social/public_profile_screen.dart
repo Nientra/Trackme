@@ -5,6 +5,9 @@ import '../../services/supabase_service.dart';
 import '../../services/goal_service.dart';
 import '../../services/quest_service.dart';
 
+/// Warm ink used across this screen (file-level so helper widgets share it).
+const _textMain = Color(0xFF2E2A22);
+
 class PublicProfileScreen extends StatelessWidget {
   final PublicProfile profile;
 
@@ -23,7 +26,6 @@ class PublicProfileScreen extends StatelessWidget {
     const accentBlue = Color(0xFFE8552B);
     const fireOrange = Color(0xFFD9481F);
     const textMuted = Color(0xFF6B6355);
-    const textMain = Color(0xFF2E2A22);
 
     final levelProgress = (profile.xp % 100) / 100.0;
 
@@ -33,12 +35,12 @@ class PublicProfileScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: textMain),
+          icon: const Icon(Icons.arrow_back, color: _textMain),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           '@${profile.username.toLowerCase().replaceAll(' ', '')}',
-          style: const TextStyle(color: textMain, fontWeight: FontWeight.bold, fontSize: 18),
+          style: const TextStyle(color: _textMain, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         actions: [
           if (!isSelf)
@@ -49,7 +51,7 @@ class PublicProfileScreen extends StatelessWidget {
                       : friendship.accepted
                           ? Icons.person_remove
                           : Icons.hourglass_top,
-                  color: textMain),
+                  color: _textMain),
               tooltip: friendship == null
                   ? 'Add friend'
                   : friendship.accepted
@@ -91,7 +93,7 @@ class PublicProfileScreen extends StatelessWidget {
                   backgroundColor: cardColor,
                   child: Text(
                     profile.username.isNotEmpty ? profile.username[0].toUpperCase() : 'U',
-                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: textMain),
+                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: _textMain),
                   ),
                 ),
                 const SizedBox(width: 24),
@@ -111,10 +113,10 @@ class PublicProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Bio & Level
-            Text(profile.username, style: const TextStyle(color: textMain, fontWeight: FontWeight.bold, fontSize: 18)),
+            Text(profile.username, style: const TextStyle(color: _textMain, fontWeight: FontWeight.bold, fontSize: 18)),
             Text('@${profile.username.toLowerCase().replaceAll(' ', '')}', style: const TextStyle(color: textMuted, fontSize: 13)),
             const SizedBox(height: 4),
-            const Text('Building consistency day by day 🔥', style: TextStyle(color: textMain, fontSize: 14)),
+            const Text('Building consistency day by day 🔥', style: TextStyle(color: _textMain, fontSize: 14)),
             const SizedBox(height: 12),
 
             // Level Progress Bar
@@ -149,7 +151,7 @@ class PublicProfileScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Highest Streak', style: TextStyle(color: textMain, fontWeight: FontWeight.w600, fontSize: 15)),
+                  const Text('Highest Streak', style: TextStyle(color: _textMain, fontWeight: FontWeight.w600, fontSize: 15)),
                   Row(
                     children: [
                       Text('${profile.longestStreak} Days', style: const TextStyle(color: fireOrange, fontWeight: FontWeight.bold, fontSize: 16)),
@@ -291,7 +293,7 @@ class PublicProfileScreen extends StatelessWidget {
   static Widget _buildHeaderStat(String count, String label) {
     return Column(
       children: [
-        Text(count, style: const TextStyle(color: textMain, fontWeight: FontWeight.bold, fontSize: 16)),
+        Text(count, style: const TextStyle(color: _textMain, fontWeight: FontWeight.bold, fontSize: 16)),
         const SizedBox(height: 2),
         Text(label, style: const TextStyle(color: Color(0xFF8B9CB3), fontSize: 12)),
       ],
@@ -317,7 +319,7 @@ class PublicProfileScreen extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: textMain, fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(color: _textMain, fontWeight: FontWeight.bold, fontSize: 14),
                 ),
               ),
               const Icon(Icons.copy_rounded, color: Color(0xFF8B9CB3), size: 14),
@@ -326,7 +328,7 @@ class PublicProfileScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Text(count, style: const TextStyle(color: textMain, fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(count, style: const TextStyle(color: _textMain, fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(width: 4),
               Icon(Icons.local_fire_department, color: fireOrange, size: 16),
             ],
