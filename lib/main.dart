@@ -19,6 +19,7 @@ import 'theme/app_theme.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/goal_detail/goal_detail_screen.dart';
 import 'screens/auth/auth_screen.dart';
+import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/quests/quests_screen.dart';
 import 'screens/quests/quest_detail_screen.dart';
 
@@ -217,6 +218,16 @@ class _TrackMeAppState extends State<TrackMeApp> with WidgetsBindingObserver {
         home: Builder(
           builder: (context) {
             final supabase = context.watch<SupabaseService>();
+            final settings = context.watch<SettingsService>();
+            // First launch only, and never for someone who already has an
+            // account or data: an update must not drop an existing user
+            // into the walkthrough.
+            if (!settings.onboardingSeen &&
+                !supabase.isLoggedIn &&
+                _goalService.goals.isEmpty &&
+                _questService.quests.isEmpty) {
+              return const OnboardingScreen();
+            }
             if (supabase.isLoggedIn) {
               if (supabase.needsOwnerChoice) return const ClaimDataScreen();
               if (!supabase.dataReady) {
