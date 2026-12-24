@@ -7,6 +7,7 @@ import '../models/goal.dart';
 import '../models/learning_note.dart';
 import '../models/achievement.dart';
 import '../utils/streak_logic.dart';
+import 'rewards_store.dart';
 import 'hive_service.dart';
 import 'home_widget_service.dart';
 
@@ -28,7 +29,10 @@ class GoalService extends ChangeNotifier {
   /// updating the next time they try to complete something.
   void _reconcileAllOnLoad() {
     for (final goal in HiveService.goalsBox.values) {
-      StreakLogic.reconcileMissedDay(goal);
+      // A bought streak freeze covers the missed days first; with none left
+      // the streak resets exactly as it always has.
+      final saved = RewardsStore.coverMissedDays(goal);
+      if (!saved) StreakLogic.reconcileMissedDay(goal);
       goal.save();
     }
   }
