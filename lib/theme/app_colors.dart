@@ -1,31 +1,34 @@
 import 'package:flutter/material.dart';
 
-/// Central color palette for TrackMe — dark navy blue premium theme.
-/// Near-black navy backgrounds, a blue gradient for primary surfaces,
-/// and warm orange-yellow flame accents for streak numbers.
+/// Central color palette for TrackMe — warm "cream paper" theme.
+///
+/// Cream surfaces, warm orange accents, amber highlights and soft sage for
+/// completed states, matching the warm design set in docs/warm-design/.
+/// The legacy symbol names (purple*) are kept so every existing screen keeps
+/// compiling; they now hold the warm accent ramp instead of the old blue one.
 class AppColors {
   AppColors._();
 
   // Backgrounds
-  static const Color background = Color(0xFF070D1A);
-  static const Color backgroundElevated = Color(0xFF0D1626);
+  static const Color background = Color(0xFFFAF4E4); // cream paper
+  static const Color backgroundElevated = Color(0xFFFFF9EC);
 
   // Surfaces (non-gradient cards / inputs)
-  static const Color surface = Color(0xFF0F1E35);
-  static const Color surfaceLight = Color(0xFF152843);
-  static const Color surfaceBorder = Color(0x18FFFFFF); // white @ 9%
+  static const Color surface = Color(0xFFFFFDF7); // warm white card
+  static const Color surfaceLight = Color(0xFFF6EDDC); // inset / input fill
+  static const Color surfaceBorder = Color(0xFFE8DCC6); // hairline on cream
 
-  // Blue brand ramp (light -> deep)
-  static const Color purpleLight = Color(0xFF7EC8FF);
-  static const Color purpleMid = Color(0xFF2D9BEF);
-  static const Color purple = Color(0xFF1B7FD4);
-  static const Color purpleDeep = Color(0xFF0D5BA3);
-  static const Color purpleDarker = Color(0xFF063370);
+  // Warm accent ramp (light -> deep). Formerly the blue ramp.
+  static const Color purpleLight = Color(0xFFFFB27A);
+  static const Color purpleMid = Color(0xFFE8552B); // primary warm orange
+  static const Color purple = Color(0xFFD9481F);
+  static const Color purpleDeep = Color(0xFFB33A15);
+  static const Color purpleDarker = Color(0xFF8A2C10);
 
   // Flame / streak accent
-  static const Color flameYellow = Color(0xFFFFC15E);
-  static const Color flameOrange = Color(0xFFFF7A45);
-  static const Color flameRed = Color(0xFFFF5252);
+  static const Color flameYellow = Color(0xFFF2C14E);
+  static const Color flameOrange = Color(0xFFE8552B);
+  static const Color flameRed = Color(0xFFC8442A);
 
   // Sloth mascot palette
   static const Color slothFur = Color(0xFFC9A27A);
@@ -33,17 +36,17 @@ class AppColors {
   static const Color slothFace = Color(0xFFF1DEC2);
   static const Color slothEyePatch = Color(0xFF6B4A32);
 
-  // Text
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF9DC4E8);
-  static const Color textMuted = Color(0xFF5A8AAD);
+  // Text — warm ink on cream
+  static const Color textPrimary = Color(0xFF2E2A22);
+  static const Color textSecondary = Color(0xFF6B6355);
+  static const Color textMuted = Color(0xFF9A9081);
 
   // Status
-  static const Color success = Color(0xFF4ADE80);
-  static const Color danger = Color(0xFFFF6B6B);
+  static const Color success = Color(0xFF6E9B6A); // sage green
+  static const Color danger = Color(0xFFC0503C);
 
-  /// Primary diagonal blue gradient used for the streak card, the main
-  /// CTA button, and the home-screen Android widgets.
+  /// Warm orange gradient used for the streak card, the main CTA button and
+  /// the home-screen Android widgets.
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -51,11 +54,11 @@ class AppColors {
     stops: [0.0, 0.55, 1.0],
   );
 
-  /// Slightly deeper gradient used for the celebration overlay background glow.
+  /// Soft cream-to-amber wash used behind the celebration overlay.
   static const LinearGradient celebrationGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [purpleDeep, purpleDarker],
+    colors: [Color(0xFFFFF3D6), Color(0xFFFAF4E4)],
   );
 
   /// Warm flame gradient for streak flame icons.
@@ -65,11 +68,11 @@ class AppColors {
     colors: [flameYellow, flameOrange],
   );
 
-  /// Radial glow placed behind the sloth mascot, echoing the reference art.
+  /// Soft amber glow placed behind the sloth mascot on cream.
   static RadialGradient mascotGlow({double opacity = 0.35}) => RadialGradient(
         colors: [
-          purpleMid.withOpacity(opacity),
-          purpleMid.withOpacity(0.0),
+          flameYellow.withOpacity(opacity),
+          flameYellow.withOpacity(0.0),
         ],
       );
 }
