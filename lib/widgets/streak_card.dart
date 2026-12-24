@@ -6,6 +6,7 @@ import '../utils/app_clock.dart';
 import '../utils/date_utils_x.dart';
 import 'sloth_sticker.dart';
 import 'system_ui.dart';
+import '../services/rewards_store.dart';
 
 /// How the sloth feels about the current streak. Drives the sticker and the
 /// one-line status on the home streak card.
@@ -99,6 +100,16 @@ class StreakCard extends StatelessWidget {
               const SizedBox(height: 8),
               SysBar(value: progress.clamp(0, 1).toDouble(), color: SysColors.gold),
               const SizedBox(height: 4),
+              if (RewardsStore.freezeCount > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    'You have ${RewardsStore.freezeCount} streak '
+                    '${RewardsStore.freezeCount == 1 ? 'freeze' : 'freezes'}. '
+                    'It saves one missed day.',
+                    style: SysText.body.copyWith(fontSize: 12, color: SysColors.muted),
+                  ),
+                ),
               Text('${next - streakDays} ${next - streakDays == 1 ? 'day' : 'days'} to the $next-day badge',
                   style: SysText.label.copyWith(fontSize: 10, letterSpacing: 0.8)),
             ]),
