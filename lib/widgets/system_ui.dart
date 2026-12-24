@@ -5,17 +5,19 @@ import 'package:flutter/material.dart';
 /// All shapes are drawn in code (no third-party artwork).
 class SysColors {
   SysColors._();
-  static const cyan = Color(0xFF3FD4FF);
-  static const cyanSoft = Color(0xFF8BE6FF);
-  static const blue = Color(0xFF1E6BFF);
-  static const bg = Color(0xFF03060F);
-  static const panelTop = Color(0xE60A1A33);
-  static const panelBottom = Color(0xE6050D1C);
-  static const text = Color(0xFFE6F7FF);
-  static const muted = Color(0xFF7FA9C7);
-  static const warn = Color(0xFFFF4D5E);
-  static const gold = Color(0xFFFFD166);
-  static const ok = Color(0xFF4DFFB8);
+  // Warm skin: same system-window framing, cream paper instead of the
+  // holographic navy. Cyan accents became warm orange, text is warm ink.
+  static const cyan = Color(0xFFE8552B);
+  static const cyanSoft = Color(0xFFF2A07A);
+  static const blue = Color(0xFFD9481F);
+  static const bg = Color(0xFFFAF4E4);
+  static const panelTop = Color(0xF2FFFDF7);
+  static const panelBottom = Color(0xF2F6EDDC);
+  static const text = Color(0xFF2E2A22);
+  static const muted = Color(0xFF6B6355);
+  static const warn = Color(0xFFC0503C);
+  static const gold = Color(0xFFB98A4B);
+  static const ok = Color(0xFF6E9B6A);
 }
 
 class SysText {
@@ -25,7 +27,7 @@ class SysText {
       fontSize: 15,
       fontWeight: FontWeight.w800,
       letterSpacing: 3,
-      shadows: [Shadow(color: SysColors.cyan, blurRadius: 10)]);
+      shadows: [Shadow(color: Color(0x33B33A15), blurRadius: 6)]);
   static const label = TextStyle(
       color: SysColors.cyanSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2.2);
   static const body = TextStyle(color: SysColors.text, fontSize: 14, fontWeight: FontWeight.w600);
@@ -47,7 +49,7 @@ class SysBackground extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(0, -0.8),
             radius: 1.3,
-            colors: [Color(0xFF0B2448), SysColors.bg],
+            colors: [Color(0xFFFFF1D6), SysColors.bg],
           ),
         ),
         child: CustomPaint(painter: _ScanlinePainter(), child: child),
@@ -57,7 +59,7 @@ class SysBackground extends StatelessWidget {
 class _ScanlinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = const Color(0x0A3FD4FF);
+    final p = Paint()..color = const Color(0x0A8A6F4E);
     for (double y = 0; y < size.height; y += 4) {
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), p);
     }
@@ -95,7 +97,7 @@ class SysPanel extends StatelessWidget {
         ),
         border: Border.all(color: accent.withValues(alpha: 0.85), width: 1.2),
         boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 18, spreadRadius: -2),
+          BoxShadow(color: accent.withValues(alpha: 0.16), blurRadius: 16, spreadRadius: -2),
         ],
       ),
       child: CustomPaint(
