@@ -190,7 +190,7 @@ class _TopBar extends StatelessWidget {
               Text(name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: SysText.body.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+                  style: AppTextStyles.headline.copyWith(fontSize: 26)),
               Text('LV $level  ·  RANK ${SysRank.rank(level)}',
                   style: SysText.label.copyWith(color: SysColors.cyan, fontSize: 10)),
             ],
