@@ -338,7 +338,7 @@ class _WidgetPage extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    for (final d in ['M', 'T', 'W', 'T', 'F'])
+                    for (var i = 0; i < 5; i++)
                       Container(
                         width: 34,
                         height: 34,
