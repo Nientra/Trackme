@@ -28,15 +28,14 @@ Future<void> main() async {
   await HiveService.init();
   await ReminderService.init();
 
-  // Force the whole app into dark mode at the system-chrome level so the
-  // premium dark theme is consistent regardless of the device's system
-  // setting.
+  // Warm cream theme: dark system icons on the cream status and navigation
+  // bars so the system chrome matches the app instead of framing it in navy.
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFF070D1A),
-      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Color(0xFFFAF4E4),
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
 
