@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -112,7 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<bool?> _confirm(String title, String body, String action) => showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF071427),
+          backgroundColor: AppColors.surface,
           shape: const RoundedRectangleBorder(side: BorderSide(color: SysColors.cyan)),
           title: Text(title, style: SysText.body.copyWith(fontSize: 17)),
           content: Text(body, style: SysText.body.copyWith(color: SysColors.muted)),
@@ -409,7 +410,7 @@ class _ProfileCard extends StatelessWidget {
           ),
           child: CircleAvatar(
             radius: 30,
-            backgroundColor: const Color(0xFF0F2A4A),
+            backgroundColor: AppColors.surfaceLight,
             backgroundImage: hasPhoto
                 ? (p.startsWith('http') ? NetworkImage(p) : FileImage(File(p)) as ImageProvider)
                 : null,
@@ -566,7 +567,7 @@ class _SwitchRow extends StatelessWidget {
             activeThumbColor: Colors.black,
             activeTrackColor: SysColors.cyan,
             inactiveThumbColor: SysColors.muted,
-            inactiveTrackColor: const Color(0xFF0B1A2E),
+            inactiveTrackColor: AppColors.surfaceBorder,
           ),
         ]),
       ),
@@ -692,7 +693,7 @@ class _StylePicker extends StatelessWidget {
       dot(
         'auto',
         const SweepGradient(colors: [
-          Color(0xFFA24BFF), Color(0xFFFF8A00), Color(0xFFC62828), Color(0xFFA24BFF)
+          Color(0xFFE8552B), Color(0xFFF2C14E), Color(0xFFC0503C), Color(0xFFE8552B)
         ]),
         child: const Text('A',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
