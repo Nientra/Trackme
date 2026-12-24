@@ -5,6 +5,7 @@ import '../../theme/app_colors.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../quests/history_screen.dart';
 import '../profile/profile_visibility_screen.dart';
+import '../rewards/rewards_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -228,6 +229,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.palette_outlined,
                   title: 'Theme',
                   trailing: 'Warm cream',
+                ),
+                _TapRow(
+                  icon: Icons.savings_outlined,
+                  title: 'Rewards',
+                  onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const RewardsScreen())),
                 ),
                 _TapRow(
                   icon: Icons.visibility_outlined,
