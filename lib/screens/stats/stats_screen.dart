@@ -9,6 +9,8 @@ import '../../theme/widget_themes.dart';
 import '../../utils/date_utils_x.dart';
 import '../../widgets/weekly_bar_chart.dart';
 
+/// Weekly stats, drawn to the warm design set (screens 27-29): a row of
+/// compact counters, the last-seven-days bars, then a completion-rate list.
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
 
@@ -39,55 +41,78 @@ class StatsScreen extends StatelessWidget {
     }
 
     final hours = totalMinutes / 60;
-    final timeLabel =
-        totalMinutes >= 60 ? '${hours.toStringAsFixed(1)}h' : '${totalMinutes}m';
+    final activeDays = dailyMinutes.where((m) => m > 0).length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         leading: const BackButton(),
-        title: const Text('Weekly Stats'),
+        title: const Text('Stats'),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xl),
           children: [
             Row(
               children: [
                 Expanded(
-                  child: _StatCard(
-                    label: 'This week',
-                    value: timeLabel,
-                    icon: Icons.timer_outlined,
-                  ),
+                  child: _CountChip(
+                      label: 'DONE', value: '$totalCompletions', sub: 'this week'),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: _StatCard(
-                    label: 'Completions',
-                    value: '$totalCompletions',
-                    icon: Icons.check_circle_outline,
-                  ),
+                  child: _CountChip(
+                      label: 'FOCUS',
+                      value: hours >= 1 ? hours.toStringAsFixed(1) : '$totalMinutes',
+                      sub: hours >= 1 ? 'hours' : 'minutes'),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _CountChip(
+                      label: 'DAYS', value: '$activeDays', sub: 'active'),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _CountChip(
+                      label: 'GOALS', value: '${goals.length}', sub: 'tracked'),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            Text('Minutes per day', style: AppTextStyles.title),
-            const SizedBox(height: AppSpacing.sm),
             Container(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.sm),
+                  AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: AppColors.surfaceBorder),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0x1A8A6F4E), blurRadius: 14, offset: Offset(0, 5)),
+                ],
               ),
-              child: WeeklyBarChart(values: dailyMinutes),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Text('LAST 7 DAYS',
+                          style: AppTextStyles.caption.copyWith(letterSpacing: 1.8)),
+                      const Spacer(),
+                      Text('MINUTES',
+                          style: AppTextStyles.caption.copyWith(letterSpacing: 1.8)),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  WeeklyBarChart(values: dailyMinutes),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            Text('By goal this week', style: AppTextStyles.title),
+            Text('COMPLETION RATE · 7 DAYS',
+                style: AppTextStyles.caption.copyWith(letterSpacing: 1.8)),
             const SizedBox(height: AppSpacing.sm),
             if (goals.isEmpty)
               Padding(
@@ -98,13 +123,12 @@ class StatsScreen extends StatelessWidget {
               )
             else
               ...goals.map((goal) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _GoalWeekRow(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _GoalRateRow(
                       goal: goal,
                       completions: perGoalCompletions[goal.id] ?? 0,
                     ),
                   )),
-            const SizedBox(height: AppSpacing.xl),
           ],
         ),
       ),
@@ -112,70 +136,102 @@ class StatsScreen extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
+class _CountChip extends StatelessWidget {
   final String label;
   final String value;
-  final IconData icon;
-  const _StatCard({required this.label, required this.value, required this.icon});
+  final String sub;
+  const _CountChip({required this.label, required this.value, required this.sub});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.surfaceBorder),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: const [
+          BoxShadow(color: Color(0x148A6F4E), blurRadius: 10, offset: Offset(0, 3)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.purpleLight, size: 22),
-          const SizedBox(height: 8),
-          Text(value, style: AppTextStyles.display.copyWith(fontSize: 22)),
+          Text(label,
+              style: AppTextStyles.caption.copyWith(
+                  fontSize: 9.5, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(value,
+              style: AppTextStyles.display.copyWith(fontSize: 22, height: 1.0)),
           const SizedBox(height: 2),
-          Text(label, style: AppTextStyles.caption),
+          Text(sub,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(fontSize: 10, letterSpacing: 0)),
         ],
       ),
     );
   }
 }
 
-class _GoalWeekRow extends StatelessWidget {
+class _GoalRateRow extends StatelessWidget {
   final Goal goal;
   final int completions;
-  const _GoalWeekRow({required this.goal, required this.completions});
+  const _GoalRateRow({required this.goal, required this.completions});
 
   @override
   Widget build(BuildContext context) {
     final theme = WidgetThemes.byId(goal.themeId);
+    final pct = ((completions / 7) * 100).round();
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.surfaceBorder),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: const [
+          BoxShadow(color: Color(0x148A6F4E), blurRadius: 12, offset: Offset(0, 4)),
+        ],
       ),
       child: Row(
         children: [
-          Text(goal.emoji, style: const TextStyle(fontSize: 20)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(goal.title,
-                style: AppTextStyles.body,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
-          ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: theme.mid.withOpacity(0.18),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
+              color: theme.light.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Text(
-              '$completions/7 days',
-              style: TextStyle(
-                  color: theme.mid, fontWeight: FontWeight.w700, fontSize: 12),
+            child: Text(goal.emoji, style: const TextStyle(fontSize: 20)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(goal.title,
+                          style: AppTextStyles.title.copyWith(fontSize: 16),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                    Text('$pct%',
+                        style: AppTextStyles.title.copyWith(
+                            fontSize: 15, color: AppColors.textSecondary)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    value: (completions / 7).clamp(0.0, 1.0),
+                    minHeight: 9,
+                    backgroundColor: AppColors.surfaceLight,
+                    valueColor: const AlwaysStoppedAnimation(AppColors.success),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
