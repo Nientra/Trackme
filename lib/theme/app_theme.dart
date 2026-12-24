@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 
@@ -10,10 +11,17 @@ import 'app_spacing.dart';
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String _fontFamily = 'Roboto';
+  /// Body/UI text. System sans (no bundled font files, so the app still
+  /// builds with zero missing-asset risk).
+  static const String _fontFamily = 'sans-serif';
+
+  /// Headings and big numerals. Android maps the generic 'serif' family to
+  /// Noto Serif, which gives the warm design's editorial serif look without
+  /// shipping a font file.
+  static const String _serifFamily = 'serif';
 
   static const TextStyle display = TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: _serifFamily,
     fontSize: 40,
     fontWeight: FontWeight.w900,
     letterSpacing: -0.5,
@@ -22,7 +30,7 @@ class AppTextStyles {
   );
 
   static const TextStyle streakNumber = TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: _serifFamily,
     fontSize: 30,
     fontWeight: FontWeight.w900,
     letterSpacing: -0.5,
@@ -31,7 +39,7 @@ class AppTextStyles {
   );
 
   static const TextStyle headline = TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: _serifFamily,
     fontSize: 22,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.2,
@@ -39,7 +47,7 @@ class AppTextStyles {
   );
 
   static const TextStyle title = TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: _serifFamily,
     fontSize: 18,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
@@ -78,21 +86,32 @@ class AppTextStyles {
   );
 }
 
+class _AppFonts {
+  _AppFonts._();
+  static const String sans = 'sans-serif';
+}
+
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get dark {
+  /// The warm theme. The getter keeps its old name (`dark`) because
+  /// main.dart wires it into both `theme` and `darkTheme`; the app is now a
+  /// light, cream-paper theme regardless of the system setting.
+  static ThemeData get dark => warm;
+
+  static ThemeData get warm {
     final base = ThemeData(
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         primary: AppColors.purpleMid,
-        secondary: AppColors.flameOrange,
+        secondary: AppColors.flameYellow,
         surface: AppColors.surface,
+        onSurface: AppColors.textPrimary,
         error: AppColors.danger,
       ),
-      fontFamily: 'Roboto',
+      fontFamily: _AppFonts.sans,
     );
 
     return base.copyWith(
@@ -106,10 +125,12 @@ class AppTheme {
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: AppTextStyles.title,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -140,7 +161,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.purple,
+          backgroundColor: AppColors.purpleMid,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(56),
           shape: RoundedRectangleBorder(
@@ -151,7 +172,7 @@ class AppTheme {
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.purple,
+        backgroundColor: AppColors.purpleMid,
         foregroundColor: Colors.white,
       ),
       dividerTheme: const DividerThemeData(
