@@ -22,6 +22,7 @@ class SettingsService extends ChangeNotifier {
   static const String keyShareQuests = 'share_quests_on_profile';
   static const String keyWidgetStyle = 'widget_style';
   static const String keyWidgetBgPath = 'widget_bg_path';
+  static const String keyProfileHiddenIds = 'profile_hidden_ids';
 
   String _userName = 'Learner';
   String _fullName = 'Daily Tracker';
@@ -36,6 +37,7 @@ class SettingsService extends ChangeNotifier {
   bool _shareQuests = true;
   String _widgetStyle = 'auto';
   String? _widgetBgPath;
+  Set<String> _profileHiddenIds = <String>{};
 
   String get userName => _userName;
   String get fullName => _fullName;
@@ -51,6 +53,11 @@ class SettingsService extends ChangeNotifier {
   /// 'auto' = Duolingo-style urgency colors, otherwise a WidgetTheme id.
   String get widgetStyle => _widgetStyle;
   String? get widgetBgPath => _widgetBgPath;
+
+  /// Goals and quests the user has hidden from their public profile. The
+  /// ids never leave the phone; the sync simply leaves those entries out.
+  Set<String> get profileHiddenIds => _profileHiddenIds;
+  bool isHiddenOnProfile(String id) => _profileHiddenIds.contains(id);
 
   SettingsService() {
     _load();
@@ -71,6 +78,8 @@ class SettingsService extends ChangeNotifier {
     _shareQuests = (box.get(keyShareQuests) as bool?) ?? true;
     _widgetStyle = (box.get(keyWidgetStyle) as String?) ?? 'auto';
     _widgetBgPath = box.get(keyWidgetBgPath) as String?;
+    _profileHiddenIds =
+        ((box.get(keyProfileHiddenIds) as List?) ?? const []).cast<String>().toSet();
   }
 
   Future<void> _put(String key, Object value) async {
@@ -116,6 +125,16 @@ class SettingsService extends ChangeNotifier {
     } else {
       await _put(keyWidgetBgPath, path);
     }
+  }
+
+  Future<void> setProfileHidden(String id, bool hidden) async {
+    if (hidden) {
+      _profileHiddenIds.add(id);
+    } else {
+      _profileHiddenIds.remove(id);
+    }
+    await HiveService.settingsBox.put(keyProfileHiddenIds, _profileHiddenIds.toList());
+    notifyListeners();
   }
 
   Future<void> setShareQuests(bool v) {
