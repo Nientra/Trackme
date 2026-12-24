@@ -1,19 +1,18 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../services/quest_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../models/quest.dart';
-import '../../services/quest_share.dart';
 import '../../services/reminder_service.dart';
 import '../../utils/app_clock.dart';
 import '../../widgets/pin_quest_widget.dart';
 import '../../widgets/sloth_sticker.dart';
 import '../../widgets/system_ui.dart';
 import 'add_quest_screen.dart';
+import 'share_quest_screen.dart';
 import 'focus_timer_screen.dart';
 
 class QuestDetailScreen extends StatefulWidget {
@@ -95,8 +94,10 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
             onSelected: (v) async {
               if (v == 'widget') pinQuestWidgetWithFeedback(context, quest);
               if (v == 'share') {
-                await SharePlus.instance.share(ShareParams(
-                    text: QuestShare.shareText(quest), subject: 'TrackMe quest'));
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ShareQuestScreen(quest: quest)),
+                );
               }
               if (v == 'reminder') await _pickReminder(context, quest, questService);
               if (v == 'reminder_off') await questService.setReminder(quest.id, null);
