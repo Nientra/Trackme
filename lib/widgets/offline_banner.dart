@@ -32,9 +32,13 @@ class _OfflineBannerState extends State<OfflineBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final status = context.watch<SupabaseService>().cloudStatus;
-    final offline =
-        status == CloudStatus.offline || status == CloudStatus.error;
+    final supabase = context.watch<SupabaseService>();
+    final status = supabase.cloudStatus;
+    // Only when someone is signed in and the cloud is genuinely unreachable.
+    // A device that never set up cloud sync is not "offline", and a signed-out
+    // device has nothing to sync.
+    final offline = supabase.isLoggedIn &&
+        (status == CloudStatus.offline || status == CloudStatus.error);
     if (!offline || _dismissed) return const SizedBox.shrink();
 
     return Padding(
