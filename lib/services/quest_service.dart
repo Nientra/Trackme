@@ -284,6 +284,9 @@ class QuestService extends ChangeNotifier {
 
   Future<void> _sync() async {
     await HomeWidgetService.syncQuests(quests);
+    // The evening nudge names the quest that is still open, so keep its copy
+    // in step with what the user just changed.
+    unawaited(ReminderService.scheduleStreakNudge());
   }
 
   /// After the live box was swapped to another account's quests.

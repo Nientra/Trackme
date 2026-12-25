@@ -10,6 +10,7 @@ import '../utils/streak_logic.dart';
 import 'rewards_store.dart';
 import 'hive_service.dart';
 import 'home_widget_service.dart';
+import 'reminder_service.dart';
 
 /// The single source of truth for goal data. Wraps the Hive `Goal` box in a
 /// [ChangeNotifier] so every screen rebuilds reactively, and is the only
@@ -285,5 +286,7 @@ class GoalService extends ChangeNotifier {
 
   Future<void> _syncWidget() async {
     await HomeWidgetService.syncGoals(goals, userName: _currentUserName);
+    // Same reason as QuestService._sync: the nudge copy depends on the streak.
+    unawaited(ReminderService.scheduleStreakNudge());
   }
 }

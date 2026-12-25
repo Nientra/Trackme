@@ -156,10 +156,11 @@ class ReminderService {
     var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, t.hour, t.minute);
     if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
     try {
+      final copy = _streakNudgeCopy();
       await _plugin.zonedSchedule(
         streakNudgeId,
-        'Your streak is waiting',
-        "Haven't checked anything off today? Do one now to keep your streak alive.",
+        copy.title,
+        copy.body,
         at,
         const NotificationDetails(android: _channel),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -169,5 +170,54 @@ class ReminderService {
     } catch (e) {
       debugPrint('ReminderService.scheduleStreakNudge failed: $e');
     }
+  }
+
+  /// The evening nudge says what is actually left today (design 49): which
+  /// quest is still open, when it closes, and the streak it protects. Falls
+  /// back to a plain reminder when there is nothing specific to say.
+  static ({String title, String body}) _streakNudgeCopy() {
+    var streak = 0;
+    final remaining = <({String title, String? closes})>[];
+    try {
+      for (final q in HiveService.questsBox.values) {
+        if (q.streak > streak) streak = q.streak;
+        if (q.isCompletedToday || !q.isScheduledForToday) continue;
+        remaining.add((title: q.title, closes: q.endTime));
+      }
+    } catch (_) {}
+    try {
+      for (final g in HiveService.goalsBox.values) {
+        if (g.streak > streak) streak = g.streak;
+      }
+    } catch (_) {}
+
+    if (remaining.isEmpty) {
+      return (
+        title: 'All clear today',
+        body: streak > 0
+            ? 'Everything is ticked off. Your $streak-day streak is safe.'
+            : 'Everything is ticked off. Nice work.',
+      );
+    }
+    final first = remaining.first;
+    final closes = (first.closes == null || first.closes!.isEmpty)
+        ? null
+        : first.closes;
+    final streakLine =
+        streak > 0 ? ' Your $streak-day streak is on the line.' : '';
+    if (remaining.length == 1) {
+      return (
+        title: 'One quest left today',
+        body: closes == null
+            ? '${first.title} is still open.$streakLine'
+            : '${first.title} closes at $closes.$streakLine',
+      );
+    }
+    return (
+      title: '${remaining.length} quests left today',
+      body: closes == null
+          ? '${first.title} is still open.$streakLine'
+          : '${first.title} closes at $closes.$streakLine',
+    );
   }
 }
