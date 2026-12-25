@@ -15,6 +15,7 @@ import '../../widgets/task_note_sheet.dart';
 import 'add_quest_screen.dart';
 import 'share_quest_screen.dart';
 import 'focus_timer_screen.dart';
+import '../rewards/rank_up_screen.dart';
 
 class QuestDetailScreen extends StatefulWidget {
   final String questId;
@@ -40,8 +41,24 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
     if (_wasDone == false && done) {
       _confetti.play();
       final levelUp = service.takeLevelUp();
+      final level = service.progression?.level ?? 1;
+      final crossedRank =
+          levelUp && SysRank.rank(level) != SysRank.rank(level - 1 < 1 ? 1 : level - 1);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        if (crossedRank) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => RankUpScreen(
+                level: level,
+                xpEarned: quest.xp,
+                goldEarned: quest.gold,
+              ),
+            ),
+          );
+          return;
+        }
         showDialog<void>(
           context: context,
           builder: (_) => _RewardDialog(quest: quest, levelUp: levelUp),
