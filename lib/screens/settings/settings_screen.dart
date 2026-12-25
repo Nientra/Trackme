@@ -19,6 +19,7 @@ import '../../services/settings_service.dart';
 import '../../services/supabase_service.dart';
 import '../../theme/widget_themes.dart';
 import '../../widgets/duo_widget_preview.dart';
+import '../widgets_gallery/widgets_gallery_screen.dart';
 import '../../widgets/edit_profile_sheet.dart';
 import '../../widgets/pin_quest_widget.dart';
 import '../../widgets/system_ui.dart';
@@ -313,6 +314,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.add_to_home_screen,
                   label: 'ADD QUEST WIDGET',
                   onTap: () => pinQuestWidgetWithFeedback(context, null),
+                ),
+                _TapRow(
+                  icon: Icons.grid_view_rounded,
+                  title: 'Widget gallery',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const WidgetsGalleryScreen()),
+                  ),
                 ),
                 _TapRow(
                   icon: Icons.refresh,
