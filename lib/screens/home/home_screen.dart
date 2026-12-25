@@ -15,6 +15,7 @@ import '../../utils/date_utils_x.dart';
 import '../../widgets/streak_card.dart';
 import '../../widgets/goal_list_card.dart';
 import '../../widgets/sloth_sticker.dart';
+import '../../widgets/offline_banner.dart';
 import '../add_goal/add_goal_screen.dart';
 import '../goal_detail/goal_detail_screen.dart';
 import '../notes/notes_screen.dart';
@@ -68,6 +69,7 @@ class HomeScreen extends StatelessWidget {
                 child: _TopBar(settings: settings, level: progression.level),
               ),
             ),
+            const SliverToBoxAdapter(child: OfflineBanner()),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
