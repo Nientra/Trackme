@@ -113,109 +113,114 @@ class _AuthScreenState extends State<AuthScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // App Logo / Mascot Icon
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: const BoxDecoration(
-                    color: AppColors.purpleMid,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Text('🔥', style: TextStyle(fontSize: 42)),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Welcome to TrackMe',
-                  style: AppTextStyles.headline.copyWith(fontSize: 26),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _isSignUp
-                      ? 'Create an account to save your habits & streaks'
-                      : 'Sign in to access your habits & streaks',
-                  style: AppTextStyles.bodyMuted,
-                  textAlign: TextAlign.center,
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.purpleMid,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      child: const Text('\u{1F525}',
+                          style: TextStyle(fontSize: 24)),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'TRACKME',
+                      style: AppTextStyles.caption.copyWith(
+                        letterSpacing: 3,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.xl),
-
-                // Form Card
-                Card(
-                  color: AppColors.surface,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          style: AppTextStyles.body,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        TextField(
-                          controller: _passwordController,
-                          obscureText: true,
-                          style: AppTextStyles.body,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                            prefixIcon: Icon(Icons.lock_outline),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.purpleMid,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _isLoading ? null : _submit,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2, color: Colors.white),
-                                  )
-                                : Text(
-                                    _isSignUp ? 'Create Account' : 'Sign In',
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16),
-                                  ),
-                          ),
-                        ),
-                      ],
+                Text(
+                  _isSignUp ? 'Create your\naccount' : 'Welcome\nback',
+                  style: AppTextStyles.display.copyWith(fontSize: 40, height: 1.05),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _isSignUp
+                      ? 'One account keeps your streaks on every phone you use.'
+                      : 'Your streak is waiting.',
+                  style: AppTextStyles.bodyMuted,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text('EMAIL',
+                    style: AppTextStyles.caption.copyWith(
+                      letterSpacing: 1.6,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textMuted,
+                    )),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  style: AppTextStyles.body,
+                  decoration: const InputDecoration(hintText: 'you@example.com'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text('PASSWORD',
+                    style: AppTextStyles.caption.copyWith(
+                      letterSpacing: 1.6,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textMuted,
+                    )),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  style: AppTextStyles.body,
+                  decoration: const InputDecoration(hintText: 'Your password'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.flameOrange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
                     ),
+                    onPressed: _isLoading ? null : _submit,
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(
+                            _isSignUp ? 'Create account' : 'Sign in',
+                            style: AppTextStyles.button,
+                          ),
                   ),
                 ),
-
                 const SizedBox(height: AppSpacing.md),
-
-                // Toggle Sign In / Sign Up
-                TextButton(
-                  onPressed: () {
-                    setState(() => _isSignUp = !_isSignUp);
-                  },
-                  child: Text(
-                    _isSignUp
-                        ? 'Already have an account? Sign In'
-                        : 'Don\'t have an account? Create One',
-                    style: const TextStyle(color: AppColors.purpleLight),
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      setState(() => _isSignUp = !_isSignUp);
+                    },
+                    child: Text(
+                      _isSignUp
+                          ? 'Already have an account? Sign in'
+                          : 'New here? Create an account',
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ],
