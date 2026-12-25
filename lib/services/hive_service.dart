@@ -15,6 +15,9 @@ class HiveBoxes {
   /// Notes written when a quest is finished, keyed by quest id. Stored apart
   /// from the goals box because they belong to quests, not habits.
   static const String taskNotes = 'task_notes_box';
+
+  /// Finished focus sessions, for the focus screen's real totals.
+  static const String focusLog = 'focus_log_box';
 }
 
 /// Handles one-time Hive setup: init, adapter registration, and opening the
@@ -47,6 +50,7 @@ class HiveService {
     await Hive.openBox(HiveBoxes.settings);
     await Hive.openBox<Quest>(HiveBoxes.quests);
     await Hive.openBox(HiveBoxes.taskNotes);
+    await Hive.openBox(HiveBoxes.focusLog);
 
     _initialized = true;
   }
@@ -55,4 +59,5 @@ class HiveService {
   static Box get settingsBox => Hive.box(HiveBoxes.settings);
   static Box<Quest> get questsBox => Hive.box<Quest>(HiveBoxes.quests);
   static Box get taskNotesBox => Hive.box(HiveBoxes.taskNotes);
+  static Box get focusLogBox => Hive.box(HiveBoxes.focusLog);
 }

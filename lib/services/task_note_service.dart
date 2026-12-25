@@ -31,12 +31,22 @@ class TaskNoteService extends ChangeNotifier {
 
   final _uuid = const Uuid();
 
-  Box get _box => HiveService.taskNotesBox;
+  /// Null when the box has not been opened yet, so callers degrade to "no
+  /// notes" instead of throwing.
+  Box? get _box {
+    try {
+      return HiveService.taskNotesBox;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// The stored entry for [questId], or null when it has no notes yet.
   ({String title, String emoji, List<LearningNote> notes})? _entry(
       String questId) {
-    final raw = _box.get(questId);
+    final box = _box;
+    if (box == null) return null;
+    final raw = box.get(questId);
     if (raw is! Map) return null;
     final rawNotes = raw['notes'];
     final notes = <LearningNote>[];
@@ -66,7 +76,9 @@ class TaskNoteService extends ChangeNotifier {
   /// Every quest note in the app, newest first.
   List<TaskNoteEntry> allNotes() {
     final out = <TaskNoteEntry>[];
-    for (final key in _box.keys) {
+    final box = _box;
+    if (box == null) return out;
+    for (final key in box.keys) {
       final questId = key.toString();
       final entry = _entry(questId);
       if (entry == null) continue;
@@ -107,8 +119,10 @@ class TaskNoteService extends ChangeNotifier {
           : await _copyImageToPermanentStorage(pickedImagePath),
       linkUrl: link,
     );
+    final box = _box;
+    if (box == null) return null;
     final existing = _entry(questId);
-    await _box.put(questId, {
+    await box.put(questId, {
       'title': title,
       'emoji': emoji,
       'notes': [...?existing?.notes, note],
@@ -128,6 +142,8 @@ class TaskNoteService extends ChangeNotifier {
     String? linkUrl,
     bool removeLink = false,
   }) async {
+    final box = _box;
+    if (box == null) return;
     final entry = _entry(questId);
     if (entry == null) return;
     final index = entry.notes.indexWhere((n) => n.id == noteId);
@@ -147,7 +163,7 @@ class TaskNoteService extends ChangeNotifier {
       note.linkUrl = _normalizeLink(linkUrl);
     }
 
-    await _box.put(questId, {
+    await box.put(questId, {
       'title': entry.title,
       'emoji': entry.emoji,
       'notes': entry.notes,
@@ -156,14 +172,16 @@ class TaskNoteService extends ChangeNotifier {
   }
 
   Future<void> delete(String questId, String noteId) async {
+    final box = _box;
+    if (box == null) return;
     final entry = _entry(questId);
     if (entry == null) return;
     final remaining =
         entry.notes.where((n) => n.id != noteId).toList(growable: false);
     if (remaining.isEmpty) {
-      await _box.delete(questId);
+      await box.delete(questId);
     } else {
-      await _box.put(questId, {
+      await box.put(questId, {
         'title': entry.title,
         'emoji': entry.emoji,
         'notes': remaining,
@@ -174,8 +192,9 @@ class TaskNoteService extends ChangeNotifier {
 
   /// Called when a quest is deleted, so its notes do not linger.
   Future<void> deleteAllFor(String questId) async {
-    if (!_box.containsKey(questId)) return;
-    await _box.delete(questId);
+    final box = _box;
+    if (box == null || !box.containsKey(questId)) return;
+    await box.delete(questId);
     notifyListeners();
   }
 
