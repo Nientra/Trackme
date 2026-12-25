@@ -11,6 +11,7 @@ import '../../utils/app_clock.dart';
 import '../../widgets/pin_quest_widget.dart';
 import '../../widgets/sloth_sticker.dart';
 import '../../widgets/system_ui.dart';
+import '../../widgets/task_note_sheet.dart';
 import 'add_quest_screen.dart';
 import 'share_quest_screen.dart';
 import 'focus_timer_screen.dart';
@@ -139,7 +140,22 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
                         unit: item.unit,
                         done: done || item.isDone,
                         isNext: quest.nextItem?.id == item.id,
-                        onTap: () => questService.toggleQuestItem(quest.id, item.id),
+                        onTap: () async {
+                          final wasDone = quest.isCompletedToday;
+                          await questService.toggleQuestItem(quest.id, item.id);
+                          if (!context.mounted) return;
+                          final updated = questService.questById(quest.id);
+                          if (!wasDone &&
+                              updated != null &&
+                              updated.isCompletedToday) {
+                            await showTaskNoteSheet(
+                              context,
+                              questId: updated.id,
+                              title: updated.title,
+                              emoji: updated.emoji,
+                            );
+                          }
+                        },
                       ),
                     const SizedBox(height: 12),
                     Text(
@@ -197,7 +213,18 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
             Expanded(
               flex: 2,
               child: FilledButton.icon(
-                onPressed: done ? null : () => questService.completeToday(quest.id),
+                onPressed: done
+                    ? null
+                    : () async {
+                        await questService.completeToday(quest.id);
+                        if (!context.mounted) return;
+                        await showTaskNoteSheet(
+                          context,
+                          questId: quest.id,
+                          title: quest.title,
+                          emoji: quest.emoji,
+                        );
+                      },
                 icon: Icon(done ? Icons.check_circle : Icons.bolt),
                 label: Text(done ? 'Completed today' : 'Complete quest'),
                 style: FilledButton.styleFrom(
