@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../services/progression_service.dart';
 import '../../services/quest_service.dart';
 import '../../services/quest_share.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../models/quest.dart';
@@ -13,6 +14,7 @@ import '../../widgets/quest_ui.dart';
 import '../../widgets/sloth_sticker.dart';
 import '../../widgets/system_ui.dart';
 import 'quest_detail_screen.dart';
+import '../../models/quest_templates.dart';
 import 'add_quest_screen.dart';
 import 'quest_analytics_screen.dart';
 import 'quest_filter_sheet.dart';
@@ -351,21 +353,118 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SlothStickerView(sticker: SlothSticker.ready, size: 150),
-            const SizedBox(height: AppSpacing.md),
-            Text('No quests yet', style: AppTextStyles.title),
-            const SizedBox(height: 6),
-            Text(
-              'Create a quest: a daily challenge with a few small tasks. Start from a template or build your own.',
-              style: AppTextStyles.bodyMuted,
-              textAlign: TextAlign.center,
+    final suggestions = questTemplates.take(2).toList();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.lg, AppSpacing.md, 100),
+      children: [
+        const Center(
+          child: SlothStickerView(sticker: SlothSticker.sleepy, size: 150),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text('No quests yet',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.headline.copyWith(fontSize: 26)),
+        const SizedBox(height: 6),
+        Text(
+          'A quest is one habit with targets. Start with something you already do.',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodyMuted,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.surfaceBorder),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < suggestions.length; i++) ...[
+                if (i > 0)
+                  const Divider(height: 1, color: AppColors.surfaceBorder),
+                _TemplateRow(template: suggestions[i]),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddQuestScreen()),
             ),
+            icon: const Icon(Icons.add, size: 20),
+            label: const Text('Create a quest'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.flameOrange,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One tappable template suggestion in the empty state. Tapping it opens the
+/// new-quest form pre-filled from the template; nothing is saved until the
+/// user taps Create there.
+class _TemplateRow extends StatelessWidget {
+  final QuestTemplate template;
+  const _TemplateRow({required this.template});
+
+  @override
+  Widget build(BuildContext context) {
+    final time = template.startTime;
+    final count = template.items.length;
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => AddQuestScreen(draft: template)),
+      ),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Text(template.emoji,
+                  style: const TextStyle(fontSize: 18)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(template.title,
+                      style: AppTextStyles.title.copyWith(fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(
+                    time == null
+                        ? '$count goals'
+                        : '$count goals · $time',
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                size: 18, color: AppColors.textMuted),
           ],
         ),
       ),
