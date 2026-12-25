@@ -9,6 +9,7 @@ import '../services/hive_service.dart';
 import '../services/home_widget_service.dart';
 import '../utils/app_clock.dart';
 import 'progression_service.dart';
+import 'task_note_service.dart';
 import 'reminder_service.dart';
 
 class QuestService extends ChangeNotifier {
@@ -170,6 +171,8 @@ class QuestService extends ChangeNotifier {
     final quest = questById(id);
     if (quest != null) await ReminderService.cancel(quest);
     await _box.delete(id);
+    // Its notes belong to the quest, so they go with it.
+    await TaskNoteService.instance.deleteAllFor(id);
     await _sync();
     notifyListeners();
   }

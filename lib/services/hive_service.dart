@@ -11,6 +11,10 @@ class HiveBoxes {
   static const String goals = 'goals_box';
   static const String settings = 'settings_box';
   static const String quests = 'quests_box';
+
+  /// Notes written when a quest is finished, keyed by quest id. Stored apart
+  /// from the goals box because they belong to quests, not habits.
+  static const String taskNotes = 'task_notes_box';
 }
 
 /// Handles one-time Hive setup: init, adapter registration, and opening the
@@ -42,6 +46,7 @@ class HiveService {
     await Hive.openBox<Goal>(HiveBoxes.goals);
     await Hive.openBox(HiveBoxes.settings);
     await Hive.openBox<Quest>(HiveBoxes.quests);
+    await Hive.openBox(HiveBoxes.taskNotes);
 
     _initialized = true;
   }
@@ -49,4 +54,5 @@ class HiveService {
   static Box<Goal> get goalsBox => Hive.box<Goal>(HiveBoxes.goals);
   static Box get settingsBox => Hive.box(HiveBoxes.settings);
   static Box<Quest> get questsBox => Hive.box<Quest>(HiveBoxes.quests);
+  static Box get taskNotesBox => Hive.box(HiveBoxes.taskNotes);
 }
